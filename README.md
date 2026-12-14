@@ -25,7 +25,8 @@ soundboard, no samples anywhere. So are the three-movement “Fable” sonata wr
   whatever is playing, on "la", "da", "doo", "na" or "ah", in a high, low or child's voice. The page picks the top line out of
   the piano part, moves it into the singer's range, and has the voice engine render it a few seconds ahead of the music in
   background workers. Each stretch then starts on the piano's own audio clock, and the head moves as the engine's mouth did.
-  Hum along is on by default. If you turn it off, your browser remembers that choice.
+  Hum along starts with the first piece each time you open or reload the page. You can turn it off for the rest
+  of that visit. Your browser remembers the voice, syllable, mood and volume.
 - **Goofy and unhinged**: the hummer need not take the job seriously. In these two moods it picks something to do phrase by
   phrase: scat ("doo bee doo bah", "meow meow"), sing words ("I don't know the words", "too many notes") or the composer's
   name, drift flat or sharp, start on the wrong note and fix it, croon, trill, crack, sing it as opera, beatbox, or hold the

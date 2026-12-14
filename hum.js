@@ -18,7 +18,8 @@
   const SYLLABLES = { la: { onset: 'l', vowel: 'ɑ' }, da: { onset: 'd', vowel: 'ɑ' }, doo: { onset: 'd', vowel: 'u' }, na: { onset: 'n', vowel: 'ɑ' }, ah: { onset: '', vowel: 'ɑ' } };
   const MOODS = { straight: 0, goofy: 0.4, unhinged: 0.9 }; // how often it fools around, phrase by phrase
   const WASM = new URL('hum/chimera.wasm', document.baseURI).href;
-  const settings = Object.assign({ on: true, voice: 'high', syl: 'la', vol: 0.3, mood: 'goofy' }, store.get('hum', {}));
+  const settings = Object.assign({ voice: 'high', syl: 'la', vol: 0.3, mood: 'goofy' }, store.get('hum', {}));
+  delete settings.on; // Older versions saved the toggle with the voice settings.
   if (!VOICES[settings.voice]) settings.voice = 'high';
   if (!SYLLABLES[settings.syl]) settings.syl = 'la';
   if (!(settings.mood in MOODS)) settings.mood = 'goofy';
@@ -355,9 +356,11 @@
   }
 
   // ------------------------------------------------------------------ switching it on and off
+  let autoStartPending = true; // Enable once per page load, when the piano has an audio context.
   async function enable() {
     if (on) return;
-    on = true; settings.on = true; save();
+    autoStartPending = false;
+    on = true;
     $('humBtn').classList.add('on'); $('hum').hidden = false;
     msg('Warming up the voice…');
     if (!out) {
@@ -382,7 +385,7 @@
     requestAnimationFrame(draw); tick();
   }
   function disable() {
-    on = false; ready = false; settings.on = false; save();
+    on = false; ready = false;
     silence(); epoch++; chunks = []; jobs.clear();
     for (const w of workers) w.terminate(); workers = [];
     if (head) { head.dispose(); head = null; }
@@ -397,7 +400,7 @@
   if ($('humMood')) { $('humMood').value = settings.mood; $('humMood').onchange = e => { settings.mood = e.target.value; save(); tick(); }; } // (a page cached from before the moods has no such control)
   $('humVol').oninput = e => { settings.vol = parseFloat(e.target.value); save(); if (out) out.gain.setTargetAtTime(settings.vol, ctx.currentTime, 0.03); };
   // Runs in a background tab too (once a second there, which the few seconds of look-ahead cover).
-  setInterval(() => { if (settings.on && !on && ctx) enable(); tick(); }, 200);
+  setInterval(() => { if (autoStartPending && ctx) enable(); tick(); }, 200);
   window.fableHum = { extractMelody, perform, state: () => ({ on, ready, head: !!head, mood: settings.mood, notes: mel.length, sung: score.length, says: says.length, caption: shown, chunks: chunks.length, rendered: chunks.filter(c => c.buf).length, sounding: chunks.filter(c => c.src).length, done: chunks.filter(c => c.done).length, workers: workers.length, failed, why,
     first: chunks.slice(0, 8).map(c => `${c.t0.toFixed(1)}-${c.t1.toFixed(1)} ${c.src ? 'sounding' : c.buf ? 'ready' : c.job ? 'rendering' : c.done ? 'done' : 'waiting'}${c.ms ? ' ' + c.ms + 'ms' : ''}${c.late ? ' late ' + c.late : ''}`) }) };
 })();
