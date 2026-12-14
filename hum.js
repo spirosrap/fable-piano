@@ -18,7 +18,7 @@
   const SYLLABLES = { la: { onset: 'l', vowel: 'ɑ' }, da: { onset: 'd', vowel: 'ɑ' }, doo: { onset: 'd', vowel: 'u' }, na: { onset: 'n', vowel: 'ɑ' }, ah: { onset: '', vowel: 'ɑ' } };
   const MOODS = { straight: 0, goofy: 0.4, unhinged: 0.9 }; // how often it fools around, phrase by phrase
   const WASM = new URL('hum/chimera.wasm', document.baseURI).href;
-  const settings = Object.assign({ on: false, voice: 'high', syl: 'la', vol: 0.3, mood: 'goofy' }, store.get('hum', {}));
+  const settings = Object.assign({ on: true, voice: 'high', syl: 'la', vol: 0.3, mood: 'goofy' }, store.get('hum', {}));
   if (!VOICES[settings.voice]) settings.voice = 'high';
   if (!SYLLABLES[settings.syl]) settings.syl = 'la';
   if (!(settings.mood in MOODS)) settings.mood = 'goofy';
